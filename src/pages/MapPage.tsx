@@ -26,6 +26,7 @@ import { SectionBanner } from '@/components/ui/SectionBanner'
 import { SiteConfig } from '@/models/SiteConfig'
 import { photoLocations, type PhotoLocation } from '@/data/photoLocations'
 import { getPostPath } from '@/utils/postUrls'
+import { srcSetFor } from '@/utils/imageVariants'
 
 const mapPaper = SiteConfig.paper.map
 
@@ -1097,7 +1098,7 @@ export function MapPage() {
                         >
                           <img
                             src={visibleSelected.image}
-                            srcSet={`${visibleSelected.thumbnail} 160w, ${visibleSelected.image} 1600w`}
+                            srcSet={srcSetFor(visibleSelected.image)}
                             sizes="(max-width: 640px) 100vw, 720px"
                             alt={visibleSelected.alt}
                             className="block max-w-full max-h-full w-auto h-auto rounded-2xl shadow-[0_10px_28px_rgba(0,0,0,0.16)]"

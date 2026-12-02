@@ -1,7 +1,8 @@
 import fs from 'node:fs/promises'
 import http from 'node:http'
 import path from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
+import sharp from 'sharp'
 
 const ROOT_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const DIST_DIR = path.join(ROOT_DIR, 'dist')
@@ -139,9 +140,53 @@ async function assertSitemapCanonicalConsistency() {
   }
 }
 
+/* A srcset entry must name a file that exists and is exactly as wide as its w descriptor */
+async function assertSrcSet(srcset, where) {
+  for (const candidate of srcset.split(',')) {
+    const [url, descriptor] = candidate.trim().split(/\s+/)
+    const { width } = await sharp(path.join(DIST_DIR, url)).metadata()
+    if (descriptor !== `${width}w`) {
+      throw new Error(`${where}: ${url} is ${width}px wide but srcset says ${descriptor}.`)
+    }
+  }
+}
+
+/* Photos ship as width-capped WebP variants, never only the full-size original,
+   and the home page doesn't load the article-only markdown chunk */
+async function assertResponsiveImages() {
+  const home = await fs.readFile(path.join(DIST_DIR, 'index.html'), 'utf8')
+  if (home.includes('vendor-markdown')) {
+    throw new Error('dist/index.html loads the markdown chunk, which only articles need.')
+  }
+
+  const { posts, getPostSlug, photoLocations, srcSetFor } = await import(
+    pathToFileURL(path.join(ROOT_DIR, 'dist-ssr', 'entry-server.js')).href
+  )
+  const pages = ['index.html', ...posts.map((post) => path.join(getPostSlug(post.id), 'index.html'))]
+  for (const page of pages) {
+    const html = await fs.readFile(path.join(DIST_DIR, page), 'utf8')
+    if (page !== 'index.html' && (!html.includes('post-body') || html.includes('<!--$!-->'))) {
+      throw new Error(`dist/${page}: article body was not prerendered.`)
+    }
+    for (const [tag] of html.matchAll(/<img\b[^>]*>/g)) {
+      if (!/\ssrc="\/assets\/img\/[^/"]+\.(?:jpe?g|png)"/i.test(tag)) continue
+      const srcset = tag.match(/\ssrcSet="([^"]+)"/i)?.[1]
+      if (!srcset) throw new Error(`dist/${page}: full-size photo with no srcset: ${tag}`)
+      await assertSrcSet(srcset, `dist/${page}`)
+    }
+  }
+
+  for (const photo of photoLocations) {
+    const srcset = srcSetFor(photo.image)
+    if (!srcset) throw new Error(`Map photo ${photo.image} has no sized variants.`)
+    await assertSrcSet(srcset, `map photo ${photo.image}`)
+  }
+}
+
 async function main() {
   await assertRequiredFiles()
   await assertSitemapCanonicalConsistency()
+  await assertResponsiveImages()
 
   const server = createStaticServer()
 

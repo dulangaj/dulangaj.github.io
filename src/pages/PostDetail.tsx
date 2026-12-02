@@ -125,6 +125,18 @@ export function PostDetail() {
         <blockquote className={isPullQuote ? 'pull-quote' : className} {...props}>{children}</blockquote>
       )
     },
+    img({ node: _node, src, ...props }) {
+      return (
+        <img
+          src={src}
+          srcSet={srcSetFor(src)}
+          sizes="(min-width: 768px) 768px, 100vw"
+          loading="lazy"
+          decoding="async"
+          {...props}
+        />
+      )
+    },
   }
 
   const tagSet = new Set(post.tags)

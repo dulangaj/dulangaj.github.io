@@ -360,7 +360,7 @@ async function main() {
   }
 
   // Home: replace dist/index.html with SSR'd home page
-  const homeRender = render('/')
+  const homeRender = await render('/')
   let homeHtml = applyMetadata(shell, {
     title: HOME_TITLE,
     description: HOME_DESCRIPTION,
@@ -371,7 +371,7 @@ async function main() {
   await writeFile('index.html', homeHtml)
 
   // Writing archive
-  const writingRender = render('/writing/')
+  const writingRender = await render('/writing/')
   let writingHtml = applyMetadata(shell, {
     title: WRITING_TITLE,
     description: WRITING_DESCRIPTION,
@@ -383,7 +383,7 @@ async function main() {
 
   // 404: GitHub Pages serves dist/404.html for any unknown path. The client
   // renders the same catch-all page for every unmatched URL, so it hydrates.
-  const notFoundRender = render('/404.html')
+  const notFoundRender = await render('/404.html')
   let notFoundHtml = applyMetadata(shell, {
     title: NOT_FOUND_TITLE,
     description: HOME_DESCRIPTION,
@@ -421,7 +421,7 @@ async function main() {
     const ogImage = post.image ? `${SITE_URL}${post.image}` : DEFAULT_OG_IMAGE
     const description = post.excerpt || post.title
 
-    const articleRender = render(canonicalPath)
+    const articleRender = await render(canonicalPath)
     let articleHtml = applyMetadata(shell, {
       title: `${post.title} | ${SITE_NAME}`,
       description,
