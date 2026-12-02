@@ -165,6 +165,9 @@ async function assertResponsiveImages() {
   const pages = ['index.html', ...posts.map((post) => path.join(getPostSlug(post.id), 'index.html'))]
   for (const page of pages) {
     const html = await fs.readFile(path.join(DIST_DIR, page), 'utf8')
+    if (page !== 'index.html' && (!html.includes('post-body') || html.includes('<!--$!-->'))) {
+      throw new Error(`dist/${page}: article body was not prerendered.`)
+    }
     for (const [tag] of html.matchAll(/<img\b[^>]*>/g)) {
       if (!/\ssrc="\/assets\/img\/[^/"]+\.(?:jpe?g|png)"/i.test(tag)) continue
       const srcset = tag.match(/\ssrcSet="([^"]+)"/i)?.[1]
