@@ -10,9 +10,14 @@ import { ReadingRule } from '@/components/ui/ReadingRule'
 import { Featured }   from '@/components/sections/Featured'
 import { Writing }    from '@/components/sections/Writing'
 import { homeSections } from '@/data/homeSections'
-import { PostDetail } from '@/pages/PostDetail'
 import { WritingPage } from '@/pages/WritingPage'
 import { NotFoundPage } from '@/pages/NotFoundPage'
+
+/* Article-only: keeps the markdown libraries off every other page */
+const PostDetail = lazy(async () => {
+  const module = await import('@/pages/PostDetail')
+  return { default: module.PostDetail }
+})
 
 const MapPage = lazy(async () => {
   const module = await import('@/pages/MapPage')

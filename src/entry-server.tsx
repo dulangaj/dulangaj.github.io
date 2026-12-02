@@ -1,5 +1,5 @@
 import { StrictMode } from 'react'
-import { renderToString } from 'react-dom/server'
+import { prerender } from 'react-dom/static'
 import { StaticRouter } from 'react-router-dom'
 import App from './App'
 
@@ -7,8 +7,9 @@ export interface RenderResult {
   html: string
 }
 
-export function render(url: string): RenderResult {
-  const html = renderToString(
+/* prerender waits for lazy routes (articles) instead of emitting their fallback */
+export async function render(url: string): Promise<RenderResult> {
+  const { prelude } = await prerender(
     <StrictMode>
       <StaticRouter location={url}>
         <App />
@@ -16,10 +17,11 @@ export function render(url: string): RenderResult {
     </StrictMode>,
   )
 
-  return { html }
+  return { html: await new Response(prelude).text() }
 }
 
 export { posts } from './data/posts'
 export { getPostContent } from './data/postContent'
 export { getPostSlug, getPostPath, getPostCanonicalUrl } from './utils/postUrls'
 export { photoLocations } from './data/photoLocations'
+export { srcSetFor } from './utils/imageVariants'

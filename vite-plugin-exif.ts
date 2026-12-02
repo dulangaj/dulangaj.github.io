@@ -103,31 +103,16 @@ async function createThumbnail(inputFile: string, outputFile: string, tool: Imag
   await fs.copyFile(inputFile, outputFile)
 }
 
-/* Only images rendered with srcset: post cover images, featured overrides, and the avatar */
-async function srcSetImages(root: string) {
-  const postsDir = path.join(root, 'posts')
-  const posts = await Promise.all(
-    (await fs.readdir(postsDir)).filter((f) => f.endsWith('.md')).map((f) => fs.readFile(path.join(postsDir, f), 'utf8')),
-  )
-  const featured = await fs.readFile(path.join(root, 'src', 'data', 'featuredConfig.ts'), 'utf8')
-  return new Set([
-    AVATAR.file,
-    ...posts.map((raw) => parseFrontmatterValue(raw, 'image') ?? ''),
-    ...Array.from(featured.matchAll(/\/assets\/img\/([^'"]+)/g), ([, file]) => file),
-  ])
-}
-
 /* Widths are capped at the source width, so every srcset descriptor is true;
    the per-image list goes to generatedImageWidths.ts for srcSetFor. */
 async function ensureVariants(root: string, files: string[]) {
-  const used = await srcSetImages(root)
   const imgDir = path.join(root, 'public', 'assets', 'img')
   const widths: Record<string, number[]> = {}
 
   await fs.mkdir(path.join(imgDir, 'w'), { recursive: true })
   await Promise.all(
     files
-      .filter((file) => used.has(file) && /\.(jpe?g|png)$/i.test(file))
+      .filter((file) => /\.(jpe?g|png)$/i.test(file))
       .map(async (file) => {
         const source = path.join(imgDir, file)
         const { autoOrient } = await sharp(source).metadata()
