@@ -26,7 +26,7 @@ import { SectionBanner } from '@/components/ui/SectionBanner'
 import { SiteConfig } from '@/models/SiteConfig'
 import { photoLocations, type PhotoLocation } from '@/data/photoLocations'
 import { getPostPath } from '@/utils/postUrls'
-import { srcSetFor } from '@/utils/imageVariants'
+import { avifSrcSetFor, dimensionsFor, srcSetFor } from '@/utils/imageVariants'
 
 const mapPaper = SiteConfig.paper.map
 
@@ -1096,15 +1096,26 @@ export function MapPage() {
                           className="relative z-[1] flex max-w-full max-h-full items-center justify-center transition-opacity duration-300"
                           style={{ opacity: imageLoaded ? 1 : 0 }}
                         >
-                          <img
-                            src={visibleSelected.image}
-                            srcSet={srcSetFor(visibleSelected.image)}
-                            sizes="(max-width: 640px) 100vw, 720px"
-                            alt={visibleSelected.alt}
-                            className="block max-w-full max-h-full w-auto h-auto rounded-2xl shadow-[0_10px_28px_rgba(0,0,0,0.16)]"
-                            onLoad={() => setImageLoaded(true)}
-                            draggable={false}
-                          />
+                          <picture className="contents">
+                            {avifSrcSetFor(visibleSelected.image) && (
+                              <source
+                                type="image/avif"
+                                srcSet={avifSrcSetFor(visibleSelected.image)}
+                                sizes="(max-width: 640px) 100vw, 720px"
+                              />
+                            )}
+                            <img
+                              src={visibleSelected.image}
+                              srcSet={srcSetFor(visibleSelected.image)}
+                              sizes="(max-width: 640px) 100vw, 720px"
+                              width={dimensionsFor(visibleSelected.image)?.width}
+                              height={dimensionsFor(visibleSelected.image)?.height}
+                              alt={visibleSelected.alt}
+                              className="block max-w-full max-h-full w-auto h-auto rounded-2xl shadow-[0_10px_28px_rgba(0,0,0,0.16)]"
+                              onLoad={() => setImageLoaded(true)}
+                              draggable={false}
+                            />
+                          </picture>
                         </div>
                       </motion.div>
                     </AnimatePresence>

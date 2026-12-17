@@ -7,7 +7,7 @@ import { SiteConfig } from '@/models/SiteConfig'
 import { FadeIn } from '@/components/ui/FadeIn'
 import { SectionBanner } from '@/components/ui/SectionBanner'
 import { getPostPath } from '@/utils/postUrls'
-import { srcSetFor } from '@/utils/imageVariants'
+import { avifSrcSetFor, dimensionsFor, srcSetFor } from '@/utils/imageVariants'
 
 /* The front page carries a taste; the full run lives at /writing/ */
 const HOME_POST_LIMIT = 3
@@ -27,6 +27,8 @@ interface PostCardProps {
 
 function PostCard({ post, wide = false, delay = 0 }: PostCardProps) {
   const href = getPostPath(post.id)
+  const avifSrcSet = avifSrcSetFor(post.image)
+  const dims = dimensionsFor(post.image)
 
   if (wide) {
     return (
@@ -36,17 +38,24 @@ function PostCard({ post, wide = false, delay = 0 }: PostCardProps) {
           {/* Image */}
           {post.image && (
             <div className="relative overflow-hidden aspect-[16/9] md:aspect-auto md:min-h-[300px] bg-[var(--color-rule)]">
-              <motion.img
-                src={post.image}
-                srcSet={srcSetFor(post.image)}
-                sizes="(min-width: 768px) 50vw, 100vw"
-                alt=""
-                className="w-full h-full object-cover"
-                loading="lazy"
-                decoding="async"
-                whileHover={{ scale: 1.03 }}
-                transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] as [number, number, number, number] }}
-              />
+              <picture className="contents">
+                {avifSrcSet && (
+                  <source type="image/avif" srcSet={avifSrcSet} sizes="(min-width: 768px) 50vw, 100vw" />
+                )}
+                <motion.img
+                  src={post.image}
+                  srcSet={srcSetFor(post.image)}
+                  sizes="(min-width: 768px) 50vw, 100vw"
+                  width={dims?.width}
+                  height={dims?.height}
+                  alt=""
+                  className="w-full h-full object-cover"
+                  loading="lazy"
+                  decoding="async"
+                  whileHover={{ scale: 1.03 }}
+                  transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] as [number, number, number, number] }}
+                />
+              </picture>
             </div>
           )}
 
@@ -98,17 +107,24 @@ function PostCard({ post, wide = false, delay = 0 }: PostCardProps) {
         {/* Image */}
         {post.image && (
           <div className="relative overflow-hidden aspect-[16/9] bg-[var(--color-rule)]">
-            <motion.img
-              src={post.image}
-              srcSet={srcSetFor(post.image)}
-              sizes="(min-width: 768px) 50vw, 100vw"
-              alt=""
-              className="w-full h-full object-cover"
-              loading="lazy"
-              decoding="async"
-              whileHover={{ scale: 1.04 }}
-              transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] as [number, number, number, number] }}
-            />
+            <picture className="contents">
+              {avifSrcSet && (
+                <source type="image/avif" srcSet={avifSrcSet} sizes="(min-width: 768px) 50vw, 100vw" />
+              )}
+              <motion.img
+                src={post.image}
+                srcSet={srcSetFor(post.image)}
+                sizes="(min-width: 768px) 50vw, 100vw"
+                width={dims?.width}
+                height={dims?.height}
+                alt=""
+                className="w-full h-full object-cover"
+                loading="lazy"
+                decoding="async"
+                whileHover={{ scale: 1.04 }}
+                transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] as [number, number, number, number] }}
+              />
+            </picture>
           </div>
         )}
 
