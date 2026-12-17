@@ -37,6 +37,12 @@ jobs:
       - name: Lint
         run: npm run lint
 
+      - name: Cache image variants
+        uses: actions/cache@v4
+        with:
+          path: public/assets/img/w
+          key: img-variants-${{ hashFiles('public/assets/img/*', 'vite-plugin-exif.ts') }}
+
       - name: Build
         run: npm run build
 

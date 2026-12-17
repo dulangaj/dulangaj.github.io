@@ -14,7 +14,7 @@ import { NotFoundPage } from '@/pages/NotFoundPage'
 import { SiteConfig } from '@/models/SiteConfig'
 import { getPostCanonicalUrl, getPostPath, getPostSlug } from '@/utils/postUrls'
 import { extractHeadings, ledeOffset, pullQuoteOffset, slugify } from '@/utils/articleMeasure'
-import { srcSetFor } from '@/utils/imageVariants'
+import { avifSrcSetFor, dimensionsFor, srcSetFor } from '@/utils/imageVariants'
 
 /* ─── PostDetail ──────────────────────────────────────────────────────────── */
 /* Full article page rendered from posts/*.md markdown files, set as an       */
@@ -126,15 +126,26 @@ export function PostDetail() {
       )
     },
     img({ node: _node, src, ...props }) {
-      return (
+      const avifSrcSet = avifSrcSetFor(src)
+      const dims = dimensionsFor(src)
+      const img = (
         <img
           src={src}
           srcSet={srcSetFor(src)}
           sizes="(min-width: 768px) 768px, 100vw"
+          width={dims?.width}
+          height={dims?.height}
           loading="lazy"
           decoding="async"
           {...props}
         />
+      )
+      if (!avifSrcSet) return img
+      return (
+        <picture className="contents">
+          <source type="image/avif" srcSet={avifSrcSet} sizes="(min-width: 768px) 768px, 100vw" />
+          {img}
+        </picture>
       )
     },
   }
@@ -245,25 +256,36 @@ export function PostDetail() {
           )}
 
           {/* Hero image */}
-          {post.image && (
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
-              className="relative overflow-hidden aspect-[16/9] bg-[var(--color-rule)] mb-12"
-            >
-              <img
-                src={post.image}
-                srcSet={srcSetFor(post.image)}
-                sizes="(min-width: 768px) 768px, 100vw"
-                alt={post.title}
-                className="w-full h-full object-cover"
-                loading="eager"
-                decoding="async"
-                fetchPriority="high"
-              />
-            </motion.div>
-          )}
+          {post.image && (() => {
+            const coverAvifSrcSet = avifSrcSetFor(post.image)
+            const coverDims = dimensionsFor(post.image)
+            return (
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.7, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
+                className="relative overflow-hidden aspect-[16/9] bg-[var(--color-rule)] mb-12"
+              >
+                <picture className="contents">
+                  {coverAvifSrcSet && (
+                    <source type="image/avif" srcSet={coverAvifSrcSet} sizes="(min-width: 768px) 768px, 100vw" />
+                  )}
+                  <img
+                    src={post.image}
+                    srcSet={srcSetFor(post.image)}
+                    sizes="(min-width: 768px) 768px, 100vw"
+                    width={coverDims?.width}
+                    height={coverDims?.height}
+                    alt={post.title}
+                    className="w-full h-full object-cover"
+                    loading="eager"
+                    decoding="async"
+                    fetchPriority="high"
+                  />
+                </picture>
+              </motion.div>
+            )
+          })()}
 
           {/* Article body — full markdown */}
           <motion.div

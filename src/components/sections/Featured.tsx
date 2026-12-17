@@ -7,7 +7,7 @@ import { FadeIn } from '@/components/ui/FadeIn'
 import { SectionBanner } from '@/components/ui/SectionBanner'
 import { getPostPath } from '@/utils/postUrls'
 import { useTilt } from '@/hooks/useTilt'
-import { srcSetFor } from '@/utils/imageVariants'
+import { avifSrcSetFor, dimensionsFor, srcSetFor } from '@/utils/imageVariants'
 
 const frontPage = SiteConfig.paper.sections.find((s) => s.id === 'featured')!
 
@@ -17,6 +17,8 @@ const frontPage = SiteConfig.paper.sections.find((s) => s.id === 'featured')!
 
 function LeadStory({ post }: { post: Post }) {
   const tilt = useTilt(5)
+  const avifSrcSet = avifSrcSetFor(post.image)
+  const dims = dimensionsFor(post.image)
   return (
     <FadeIn>
       <a
@@ -64,17 +66,24 @@ function LeadStory({ post }: { post: Post }) {
         {/* Image — right 2/5, full bleed */}
         {post.image && (
           <motion.div className="md:col-span-2 relative overflow-hidden aspect-[4/3] md:aspect-auto md:min-h-[320px] bg-[var(--color-rule)]" {...tilt}>
-            <motion.img
-              src={post.image}
-              srcSet={srcSetFor(post.image)}
-              sizes="(min-width: 768px) 40vw, 100vw"
-              alt=""
-              className="absolute inset-0 w-full h-full object-cover"
-              loading="lazy"
-              decoding="async"
-              whileHover={{ scale: 1.03 }}
-              transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] as [number, number, number, number] }}
-            />
+            <picture className="contents">
+              {avifSrcSet && (
+                <source type="image/avif" srcSet={avifSrcSet} sizes="(min-width: 768px) 40vw, 100vw" />
+              )}
+              <motion.img
+                src={post.image}
+                srcSet={srcSetFor(post.image)}
+                sizes="(min-width: 768px) 40vw, 100vw"
+                width={dims?.width}
+                height={dims?.height}
+                alt=""
+                className="absolute inset-0 w-full h-full object-cover"
+                loading="lazy"
+                decoding="async"
+                whileHover={{ scale: 1.03 }}
+                transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] as [number, number, number, number] }}
+              />
+            </picture>
             <div className="absolute inset-0 bg-[var(--color-crimson)] opacity-0 group-hover:opacity-5 transition-opacity duration-500" />
           </motion.div>
         )}
